@@ -1,0 +1,28 @@
+Constitution des groupes : un groupe peut être composé de deux à trois étudiants (du groupe 1 et/ou
+du groupe 2).
+Le compte-rendu (CR) : ce document est à rendre au format pdf. Le nom du document à envoyer doit
+commencer par « CR_... » suivi des 3 premières lettres de chaque nom des auteurs du CR (dans
+l’ordre que vous voulez). Par exemple, en faisant un groupe formé avec les délégués des deux
+groupes, on obtient alors : « CR_FloGos ».
+Le CR doit naturellement contenir les noms des membres de l’équipe ayant participé au TP ainsi que
+le numéro du groupe d’appartenance à la promo de chaque membre (ex. groupe 1 ING1-GI). Le code
+commenté doit être inséré dans le CR (en annexe et/ou avec vos différents résultats selon votre
+choix de présentation). Vous avez la liberté pour le reste de la présentation. Bien sûr, l’idée est
+d’avoir un document qui représente votre travail et qui soit à la fois lisible et attractif.
+Logiciels : vous pouvez utiliser indifféremment les logiciels R ou Python.
+Exercices : les questions du TP noté (fin du poly) ont été reprises dans le document suivant
+« ING1_GI_TP ».
+Pour faire les exercices du TP, il est conseillé de créer des fonctions. Dans l'exercice 1 (5.2 du poly), il
+faut utiliser uniquement la loi uniforme continue sur [0,1] comme fonction de base cad la fonction
+runif dans R ou random dans Python (c’est l’intérêt de cet exercice). Ainsi, la simulation des v.a.
+revient à recoder la loi binomiale, géométrique, ... uniquement à partir de la loi uniforme.
+Aux exercices 3 et 4, pour simuler la loi exponentielle vous pouvez utiliser la fonction que vous avez
+implémentée à l’exercice 1 ou celle d’un package pour plus de sûreté.
+Le poly est d’une aide certaine pour certaines questions. Pour déterminer certaines lois, vous pouvez
+vous aider de propriétés vues en cours.
+Avoir un code qui fonctionne, c’est bien ; mais vérifier la cohérence de ce qu’il produit, c’est encore
+mieux. Les graphiques sont des outils essentiels pour analyser et valider ses résultats. Il est donc
+vivement conseillé de les commenter même si vos résultats ne sont pas ceux attendus, d’adopter
+une démarche critique et, si nécessaire, d’illustrer vos analyses ou de faire des liens avec le cours.
+
+

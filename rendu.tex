@@ -1,0 +1,1125 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+% Couleurs pour le code
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single
+}
+\lstset{style=mystyle}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{ING1-GI - Modèles Probabilistes}
+\lhead{TP - Simulation de variables aléatoires}
+\rfoot{Page \thepage}
+
+\begin{document}
+
+% ==================== PAGE DE GARDE ====================
+\begin{titlepage}
+    \centering
+    
+    \vspace*{2cm}
+    
+    {\Large\textsc{CY Tech - École d'Ingénieurs}}
+    
+    \vspace{0.3cm}
+    
+    \vspace{1cm}
+    
+    {\large ING1-GI --- Année 2025-2026}
+    
+    \vspace{3cm}
+    
+    \rule{\textwidth}{1pt}
+    
+    \vspace{0.8cm}
+    
+    {\Huge\textbf{TP Modèle Probabiliste}}
+    
+    \vspace{0.5cm}
+    
+    {\Large Simulation de variables aléatoires réelles}
+    
+    \vspace{0.8cm}
+    
+    \rule{\textwidth}{1pt}
+    
+    \vspace{4cm}
+    
+    {\large\textbf{Réalisé par :}}
+    
+    \vspace{0.5cm}
+    
+    {\large
+    Antonin NADAUD --- Groupe 2 ING1-GI\\[0.3cm]
+    Fabelk --- Groupe 2 ING1-GI\\[0.3cm]
+    Zyidcheff --- Groupe 2 ING1-GI
+    }
+    
+    \vfill
+    
+    {\large \today}
+    
+\end{titlepage}
+
+% ==================== SOMMAIRE ====================
+\newpage
+\tableofcontents
+\newpage
+
+%=============================================================================
+\section{Introduction}
+
+Ce compte-rendu présente notre travail sur le TP de simulation de variables aléatoires réelles. L'objectif est de simuler différentes lois de probabilité en utilisant uniquement la loi uniforme sur $[0,1]$ comme base, puis d'illustrer les théorèmes fondamentaux de probabilité (Loi des Grands Nombres et Théorème Central Limite).
+
+Nous utilisons Python avec les bibliothèques \texttt{numpy} et \texttt{matplotlib}.
+
+\begin{lstlisting}[language=Python, caption=Imports nécessaires]
+import numpy as np
+import matplotlib.pyplot as plt
+from random import random
+\end{lstlisting}
+
+%=============================================================================
+\section{Exercice 1 : Simulation de variables aléatoires}
+
+Dans cet exercice, nous simulons différentes lois de probabilité en utilisant \textbf{uniquement} la loi uniforme continue sur $[0,1]$ (fonction \texttt{random()}).
+
+%-----------------------------------------------------------------------------
+\subsection{Loi de Bernoulli de paramètre $p$}
+
+Une variable aléatoire $X$ suit une loi de Bernoulli de paramètre $p$ si :
+\[
+P(X=1) = p \quad \text{et} \quad P(X=0) = 1-p
+\]
+
+\textbf{Principe :} On génère $U \sim \mathcal{U}([0,1])$. Si $U < p$, alors $X=1$, sinon $X=0$.
+
+\begin{lstlisting}[language=Python, caption=Simulation de la loi de Bernoulli]
+def bernoulli(p):
+    """
+    Simule une v.a. de loi de Bernoulli de parametre p.
+    Utilise uniquement la loi uniforme sur [0,1].
+    
+    Parametres:
+        p : float, probabilite de succes (0 <= p <= 1)
+    
+    Retourne:
+        1 avec probabilite p, 0 sinon
+    """
+    u = random()  # U ~ Uniforme([0,1])
+    if u < p:
+        return 1
+    else:
+        return 0
+\end{lstlisting}
+
+\textbf{Résultat :} La fréquence empirique est proche de $p=0.3$, ce qui valide notre simulation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/esperance_bernouilli.png}
+    \caption{Vérification de l'espérance pour la loi de Bernoulli}
+\end{figure}
+
+%-----------------------------------------------------------------------------
+\subsection{Loi binomiale de paramètres $(n, p)$}
+
+Une variable aléatoire $X$ suit une loi binomiale $\mathcal{B}(n,p)$ si elle compte le nombre de succès sur $n$ épreuves de Bernoulli indépendantes de paramètre $p$.
+
+\textbf{Principe :} On somme $n$ variables de Bernoulli indépendantes.
+
+\begin{lstlisting}[language=Python, caption=Simulation de la loi binomiale]
+def binomiale(n, p):
+    """
+    Simule une v.a. de loi binomiale B(n, p).
+    
+    Parametres:
+        n : int, nombre d'epreuves
+        p : float, probabilite de succes
+    
+    Retourne:
+        Nombre de succes sur n epreuves
+    """
+    compteur = 0
+    for _ in range(n):
+        if random() < p:
+            compteur += 1
+    return compteur
+\end{lstlisting}
+
+\textbf{Analyse :} L'histogramme montre une distribution symétrique centrée sur $np = 5$, ce qui est cohérent avec la loi binomiale $\mathcal{B}(10, 0.5)$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/graphique_binomiale.png}
+    \caption{Histogramme de la loi binomiale $\mathcal{B}(10, 0.5)$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/esperance_binomiale.png}
+    \caption{Vérification de l'espérance pour la loi binomiale}
+\end{figure}
+
+%-----------------------------------------------------------------------------
+\subsection{Loi géométrique de paramètre $p$}
+
+Une variable aléatoire $X$ suit une loi géométrique de paramètre $p$ si elle représente le nombre d'épreuves nécessaires pour obtenir le premier succès.
+\[
+P(X=k) = (1-p)^{k-1} p, \quad k \geq 1
+\]
+
+\textbf{Principe :} On compte le nombre d'épreuves de Bernoulli jusqu'au premier succès.
+
+\begin{lstlisting}[language=Python, caption=Simulation de la loi géométrique]
+def geometrique(p):
+    """
+    Simule une v.a. de loi geometrique de parametre p.
+    X = nombre d'epreuves jusqu'au premier succes.
+    
+    Parametres:
+        p : float, probabilite de succes
+    
+    Retourne:
+        Nombre d'epreuves jusqu'au premier succes
+    """
+    compteur = 0
+    while True:
+        compteur += 1
+        if random() < p:
+            return compteur
+\end{lstlisting}
+
+\textbf{Analyse :} La moyenne empirique est proche de $1/p = 5$, ce qui confirme la validité de notre simulation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/graphique_loi_geometrique.png}
+    \caption{Histogramme de la loi géométrique de paramètre $p=0.2$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/resultat_loi_geometrique.png}
+    \caption{Résultats numériques pour la loi géométrique}
+\end{figure}
+
+%-----------------------------------------------------------------------------
+\subsection{Loi uniforme sur $\{1, \ldots, k\}$}
+
+Une variable aléatoire $X$ suit une loi uniforme discrète sur $\{1, \ldots, k\}$ si :
+\[
+P(X=i) = \frac{1}{k}, \quad \forall i \in \{1, \ldots, k\}
+\]
+
+\textbf{Principe :} Si $U \sim \mathcal{U}([0,1])$, alors $\lfloor k \cdot U \rfloor + 1$ suit une loi uniforme sur $\{1, \ldots, k\}$.
+
+\begin{lstlisting}[language=Python, caption=Simulation de la loi uniforme discrète]
+def uniforme_discrete(k):
+    """
+    Simule une v.a. de loi uniforme sur {1, ..., k}.
+    
+    Parametres:
+        k : int, borne superieure (k >= 2)
+    
+    Retourne:
+        Un entier aleatoire uniformement distribue dans {1, ..., k}
+    """
+    u = random()
+    return int(k * u) + 1
+\end{lstlisting}
+
+\textbf{Analyse :} Les fréquences empiriques sont toutes proches de $1/6 \approx 0.1667$, ce qui montre que notre simulation est correcte.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/uniforme_discrete_histroigramme.png}
+    \caption{Histogramme de la loi uniforme discrète sur $\{1, \ldots, 6\}$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/variance_esperance_uniforme_continue.png}
+    \caption{Vérification de la moyenne et variance}
+\end{figure}
+
+%-----------------------------------------------------------------------------
+\subsection{Loi uniforme sur $[-1, 1]$}
+
+Une variable aléatoire $X$ suit une loi uniforme sur $[-1, 1]$ avec pour densité :
+\[
+f(x) = \frac{1}{2} \mathbf{1}_{[-1,1]}(x)
+\]
+
+\textbf{Principe :} Si $U \sim \mathcal{U}([0,1])$, alors $X = 2U - 1 \sim \mathcal{U}([-1,1])$.
+
+\begin{lstlisting}[language=Python, caption=Simulation de la loi uniforme continue sur $[-1,1]$]
+def uniforme_continue(a=-1, b=1):
+    """
+    Simule une v.a. de loi uniforme sur [a, b].
+    
+    Parametres:
+        a, b : float, bornes de l'intervalle
+    
+    Retourne:
+        Un reel uniformement distribue sur [a, b]
+    """
+    u = random()
+    return a + (b - a) * u
+\end{lstlisting}
+
+\textbf{Analyse :} L'histogramme est plat sur $[-1, 1]$ et se superpose bien à la densité théorique $f(x) = 1/2$. La moyenne empirique est proche de 0 et la variance proche de $1/3$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/historigramme_uniforme_continue.png}
+    \caption{Histogramme de la loi uniforme continue sur $[-1, 1]$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/frequence_theorique_uniforme_continue.png}
+    \caption{Comparaison avec la densité théorique}
+\end{figure}
+
+
+
+%=============================================================================
+\section{Exercice 2 : Simulation par inversion de la fonction de répartition}
+
+Le théorème d'inversion stipule que si $F$ est une fonction de répartition et $U \sim \mathcal{U}([0,1])$, alors $X = F^{-1}(U)$ a pour fonction de répartition $F$.
+
+%-----------------------------------------------------------------------------
+\subsection{Loi de Bernoulli par inversion}
+
+La fonction de répartition de la loi de Bernoulli de paramètre $p$ est :
+\[
+F(x) = \begin{cases}
+0 & \text{si } x < 0 \\
+1-p & \text{si } 0 \leq x < 1 \\
+1 & \text{si } x \geq 1
+\end{cases}
+\]
+
+La fonction quantile est : $G(u) = \mathbf{1}_{u > 1-p}$.
+
+\begin{lstlisting}[language=Python, caption=Bernoulli par inversion]
+def bernoulli_inversion(p):
+    """
+    Simule une loi de Bernoulli par inversion.
+    
+    Si U > 1-p, alors X = 1, sinon X = 0.
+    """
+    u = random()
+    if u > 1 - p:
+        return 1
+    else:
+        return 0
+
+# Verification
+p = 0.4
+n_simulations = 10000
+resultats = [bernoulli_inversion(p) for _ in range(n_simulations)]
+print(f"Frequence de 1 : {sum(resultats)/n_simulations:.4f} (attendu: {p})")
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/exercice2_bernouilli.png}
+    \caption{Résultat de la simulation pour la loi de bernouilli.}
+\end{figure}
+
+%-----------------------------------------------------------------------------
+\subsection{Loi géométrique par inversion}
+
+Pour $X \sim \mathcal{G}(p)$, on a $F(k) = 1 - (1-p)^k$ pour $k \geq 1$.
+
+Par inversion : $X = \lceil \frac{\ln(1-U)}{\ln(1-p)} \rceil = \lceil \frac{\ln(U)}{\ln(1-p)} \rceil$ (car $1-U$ et $U$ ont même loi).
+
+\begin{lstlisting}[language=Python, caption=Loi géométrique par inversion]
+import math
+
+def geometrique_inversion(p):
+    """
+    Simule une loi geometrique par inversion de la fonction de repartition.
+    
+    X = ceil(ln(U) / ln(1-p))
+    """
+    u = random()
+    # On evite u=0 qui donnerait ln(0)
+    while u == 0:
+        u = random()
+    return math.ceil(math.log(u) / math.log(1 - p))
+
+# Verification
+p = 0.3
+n_simulations = 10000
+resultats = [geometrique_inversion(p) for _ in range(n_simulations)]
+moyenne_emp = sum(resultats) / n_simulations
+print(f"Moyenne empirique : {moyenne_emp:.4f}")
+print(f"Moyenne theorique (1/p) : {1/p:.4f}")
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/exerice2_geo.png}
+    \caption{Résultat de la simulation pour la loi geometrique.}
+\end{figure}
+
+\textbf{Analyse :} La moyenne empirique est très proche de $1/p$, validant la méthode d'inversion.
+
+%-----------------------------------------------------------------------------
+\subsection{Loi de Poisson par inversion}
+
+Pour simuler $X \sim \mathcal{P}(\lambda)$, on utilise la relation avec les temps d'attente exponentiels. Si $E_1, E_2, \ldots$ sont i.i.d. de loi exponentielle de paramètre $\lambda$, alors :
+\[
+X = \max\{n \geq 0 : E_1 + \cdots + E_n \leq 1\}
+\]
+
+Ou de manière équivalente, en utilisant $U_i = e^{-E_i}$ :
+\[
+X = \max\{n \geq 0 : U_1 \cdot U_2 \cdots U_n \geq e^{-\lambda}\}
+\]
+
+\begin{lstlisting}[language=Python, caption=Loi de Poisson par inversion]
+import math
+
+def poisson_inversion(lmbda):
+    """
+    Simule une loi de Poisson par la methode de l'inversion.
+    
+    On utilise : X = max{n : U1*U2*...*Un >= exp(-lambda)}
+    """
+    L = math.exp(-lmbda)
+    k = 0
+    p = 1.0
+    
+    while p > L:
+        k += 1
+        u = random()
+        p *= u
+    
+    return k - 1
+
+# Verification avec lambda = 5
+lmbda = 5
+n_simulations = 10000
+resultats = [poisson_inversion(lmbda) for _ in range(n_simulations)]
+
+moyenne_emp = sum(resultats) / n_simulations
+variance_emp = sum((x - moyenne_emp)**2 for x in resultats) / n_simulations
+
+print(f"Moyenne empirique : {moyenne_emp:.4f} (theorique: {lmbda})")
+print(f"Variance empirique : {variance_emp:.4f} (theorique: {lmbda})")
+
+# Histogramme
+plt.figure(figsize=(10, 6))
+plt.hist(resultats, bins=range(max(resultats)+2), density=True, 
+         alpha=0.7, edgecolor='black', label='Simulation')
+plt.xlabel('k')
+plt.ylabel('P(X=k)')
+plt.title(f'Loi de Poisson avec lambda = {lmbda}')
+plt.legend()
+plt.savefig('poisson.png', dpi=150)
+plt.show()
+\end{lstlisting}
+
+\textbf{Analyse :} La moyenne et la variance empiriques sont toutes deux proches de $\lambda = 5$, ce qui est caractéristique de la loi de Poisson.
+
+%-----------------------------------------------------------------------------
+\subsection{Loi exponentielle par inversion}
+
+Pour $X \sim \mathcal{E}(\lambda)$, on a $F(x) = 1 - e^{-\lambda x}$ pour $x \geq 0$.
+
+Par inversion : \($1 - e^{-\lambda x} > 0 \forall x \in  $\) $F^{-1}(u) = -\frac{\ln(1-u)}{\lambda} = -\frac{\ln(u)}{\lambda}$.
+
+\begin{lstlisting}[language=Python, caption=Loi exponentielle par inversion]
+import math
+
+def exponentielle_inversion(lmbda):
+    """
+    Simule une loi exponentielle de parametre lambda par inversion.
+    
+    X = -ln(U) / lambda
+    """
+    u = random()
+    while u == 0:  # Eviter ln(0)
+        u = random()
+    return -math.log(u) / lmbda
+
+# Verification avec lambda = 2
+lmbda = 2
+n_simulations = 10000
+resultats = [exponentielle_inversion(lmbda) for _ in range(n_simulations)]
+
+moyenne_emp = sum(resultats) / n_simulations
+variance_emp = sum((x - moyenne_emp)**2 for x in resultats) / n_simulations
+
+print(f"Moyenne empirique : {moyenne_emp:.4f} (theorique: {1/lmbda})")
+print(f"Variance empirique : {variance_emp:.4f} (theorique: {1/lmbda**2})")
+
+# Histogramme et densite
+plt.figure(figsize=(10, 6))
+plt.hist(resultats, bins=50, density=True, alpha=0.7, 
+         edgecolor='black', label='Histogramme')
+
+x = np.linspace(0, max(resultats), 100)
+densite = lmbda * np.exp(-lmbda * x)
+plt.plot(x, densite, 'r-', linewidth=2, label=f'Densite exp({lmbda})')
+
+plt.xlabel('x')
+plt.ylabel('Densite')
+plt.title(f'Loi exponentielle de parametre lambda = {lmbda}')
+plt.legend()
+plt.savefig('exponentielle.png', dpi=150)
+plt.show()
+\end{lstlisting}
+
+\textbf{Analyse :} L'histogramme suit parfaitement la densité théorique $f(x) = \lambda e^{-\lambda x}$. La moyenne empirique est proche de $1/\lambda = 0.5$.
+
+%=============================================================================
+\section{Exercice 3 : Loi des Grands Nombres (LGN)}
+
+La Loi des Grands Nombres stipule que si $(X_n)_{n\geq 1}$ est une suite de v.a.r. i.i.d. d'espérance $\mu$, alors :
+\[
+\frac{S_n}{n} = \frac{X_1 + \cdots + X_n}{n} \xrightarrow[n \to +\infty]{p.s.} \mu
+\]
+
+%-----------------------------------------------------------------------------
+\subsection{LGN pour la loi uniforme sur $[0,1]$}
+
+Pour $X \sim \mathcal{U}([0,1])$, on a $\mu = E[X] = 1/2$.
+
+\begin{lstlisting}[language=Python, caption=LGN pour la loi uniforme]
+def simulation_lgn_uniforme(N):
+    """
+    Illustre la LGN pour des v.a. uniformes sur [0,1].
+    """
+    # Generation des N v.a. uniformes
+    X = [random() for _ in range(N)]
+    
+    # Calcul des moyennes cumulees
+    S = 0
+    moyennes = []
+    for n in range(1, N+1):
+        S += X[n-1]
+        moyennes.append(S / n)
+    
+    return moyennes
+
+# Simulation
+N = 10000
+moyennes = simulation_lgn_uniforme(N)
+mu = 0.5
+
+# Graphique
+plt.figure(figsize=(12, 6))
+plt.plot(range(1, N+1), moyennes, 'b-', alpha=0.7, label='$S_n/n$')
+plt.axhline(y=mu, color='r', linestyle='--', linewidth=2, label=f'$\\mu$ = {mu}')
+plt.xlabel('n')
+plt.ylabel('$S_n/n$')
+plt.title('Loi des Grands Nombres - Loi uniforme sur [0,1]')
+plt.legend()
+plt.xscale('log')
+plt.savefig('lgn_uniforme.png', dpi=150)
+plt.show()
+
+print(f"Moyenne finale (n={N}) : {moyennes[-1]:.6f}")
+print(f"Esperance theorique : {mu}")
+\end{lstlisting}
+
+\textbf{Commentaire :} On observe que la courbe $S_n/n$ converge vers $\mu = 0.5$ lorsque $n$ augmente. Les oscillations diminuent au fur et à mesure, illustrant la convergence presque sûre.
+
+%-----------------------------------------------------------------------------
+\subsection{LGN pour la loi exponentielle}
+
+Pour $X \sim \mathcal{E}(\lambda)$, on a $\mu = E[X] = 1/\lambda$.
+
+\begin{lstlisting}[language=Python, caption=LGN pour la loi exponentielle]
+def simulation_lgn_exponentielle(N, lmbda):
+    """
+    Illustre la LGN pour des v.a. exponentielles.
+    """
+    import math
+    
+    S = 0
+    moyennes = []
+    for n in range(1, N+1):
+        u = random()
+        while u == 0:
+            u = random()
+        X_n = -math.log(u) / lmbda
+        S += X_n
+        moyennes.append(S / n)
+    
+    return moyennes
+
+# Simulation avec lambda = 2
+N = 10000
+lmbda = 2
+moyennes = simulation_lgn_exponentielle(N, lmbda)
+mu = 1 / lmbda
+
+# Graphique
+plt.figure(figsize=(12, 6))
+plt.plot(range(1, N+1), moyennes, 'b-', alpha=0.7, label='$S_n/n$')
+plt.axhline(y=mu, color='r', linestyle='--', linewidth=2, label=f'$\\mu$ = {mu}')
+plt.xlabel('n')
+plt.ylabel('$S_n/n$')
+plt.title(f'Loi des Grands Nombres - Loi exponentielle (lambda={lmbda})')
+plt.legend()
+plt.xscale('log')
+plt.savefig('lgn_exponentielle.png', dpi=150)
+plt.show()
+
+print(f"Moyenne finale (n={N}) : {moyennes[-1]:.6f}")
+print(f"Esperance theorique (1/lambda) : {mu}")
+\end{lstlisting}
+
+\textbf{Commentaire :} La convergence vers $\mu = 1/\lambda = 0.5$ est clairement visible. La loi exponentielle étant asymétrique, les premières valeurs peuvent être plus éloignées, mais la convergence est bien assurée.
+
+%-----------------------------------------------------------------------------
+\subsection{LGN pour la densité $f(x) = 2x \mathbf{1}_{[0,1]}(x)$}
+
+Pour cette loi, on a :
+\[
+F(x) = x^2 \text{ sur } [0,1] \quad \Rightarrow \quad F^{-1}(u) = \sqrt{u}
+\]
+
+L'espérance est $\mu = \int_0^1 2x^2 dx = \frac{2}{3}$.
+
+\begin{lstlisting}[language=Python, caption=LGN pour $f(x)=2x$]
+import math
+
+def simulation_lgn_densite_2x(N):
+    """
+    Illustre la LGN pour des v.a. de densite f(x) = 2x sur [0,1].
+    Simulation par inversion : X = sqrt(U).
+    """
+    S = 0
+    moyennes = []
+    for n in range(1, N+1):
+        u = random()
+        X_n = math.sqrt(u)  # Inversion de F(x) = x^2
+        S += X_n
+        moyennes.append(S / n)
+    
+    return moyennes
+
+# Simulation
+N = 10000
+moyennes = simulation_lgn_densite_2x(N)
+mu = 2/3
+
+# Graphique
+plt.figure(figsize=(12, 6))
+plt.plot(range(1, N+1), moyennes, 'b-', alpha=0.7, label='$S_n/n$')
+plt.axhline(y=mu, color='r', linestyle='--', linewidth=2, label=f'$\\mu$ = 2/3 = {mu:.4f}')
+plt.xlabel('n')
+plt.ylabel('$S_n/n$')
+plt.title('Loi des Grands Nombres - Densite f(x) = 2x')
+plt.legend()
+plt.xscale('log')
+plt.savefig('lgn_densite_2x.png', dpi=150)
+plt.show()
+
+print(f"Moyenne finale (n={N}) : {moyennes[-1]:.6f}")
+print(f"Esperance theorique (2/3) : {mu:.6f}")
+\end{lstlisting}
+
+\textbf{Commentaire :} La convergence vers $\mu = 2/3$ est bien illustrée. Cette loi donne plus de poids aux valeurs proches de 1, d'où une espérance supérieure à 0.5.
+
+%=============================================================================
+\section{Exercice 4 : Théorème Central Limite (TCL)}
+
+Le TCL stipule que si $(X_n)_{n\geq 1}$ est une suite de v.a.r. i.i.d. d'espérance $\mu$ et d'écart-type $\sigma$, alors :
+\[
+Z_n = \sqrt{n} \cdot \frac{S_n/n - \mu}{\sigma} \xrightarrow[n \to +\infty]{\mathcal{L}} \mathcal{N}(0,1)
+\]
+
+%-----------------------------------------------------------------------------
+\subsection{TCL pour la loi uniforme sur $[0,1]$}
+
+Pour $X \sim \mathcal{U}([0,1])$ : $\mu = 1/2$ et $\sigma = 1/\sqrt{12}$.
+
+\begin{lstlisting}[language=Python, caption=TCL pour la loi uniforme]
+import math
+
+def simulation_tcl_uniforme(n_echantillons, n):
+    """
+    Simule n_echantillons valeurs de Z_n pour la loi uniforme.
+    """
+    mu = 0.5
+    sigma = 1 / math.sqrt(12)
+    
+    Z_n_values = []
+    for _ in range(n_echantillons):
+        # Generer n v.a. uniformes et calculer S_n
+        S_n = sum(random() for _ in range(n))
+        Z_n = math.sqrt(n) * (S_n/n - mu) / sigma
+        Z_n_values.append(Z_n)
+    
+    return Z_n_values
+
+# Simulation pour differentes valeurs de n
+plt.figure(figsize=(14, 10))
+n_echantillons = 10000
+
+for i, n in enumerate([1, 5, 30, 100], 1):
+    plt.subplot(2, 2, i)
+    Z_n = simulation_tcl_uniforme(n_echantillons, n)
+    
+    plt.hist(Z_n, bins=50, density=True, alpha=0.7, 
+             edgecolor='black', label=f'n={n}')
+    
+    # Densite de la loi normale N(0,1)
+    x = np.linspace(-4, 4, 100)
+    densite_normale = np.exp(-x**2/2) / np.sqrt(2*np.pi)
+    plt.plot(x, densite_normale, 'r-', linewidth=2, label='N(0,1)')
+    
+    plt.xlabel('$Z_n$')
+    plt.ylabel('Densite')
+    plt.title(f'TCL - Loi uniforme (n={n})')
+    plt.legend()
+    plt.xlim(-4, 4)
+
+plt.tight_layout()
+plt.savefig('tcl_uniforme.png', dpi=150)
+plt.show()
+\end{lstlisting}
+
+\textbf{Commentaire :} 
+\begin{itemize}
+    \item Pour $n=1$, la distribution est uniforme (rectangulaire).
+    \item Pour $n=5$, on voit déjà une forme de cloche.
+    \item Pour $n=30$ et $n=100$, l'histogramme se superpose parfaitement à la densité gaussienne $\mathcal{N}(0,1)$.
+\end{itemize}
+Cela illustre la convergence en loi vers la loi normale.
+
+%-----------------------------------------------------------------------------
+\subsection{TCL pour la loi exponentielle}
+
+Pour $X \sim \mathcal{E}(\lambda)$ : $\mu = 1/\lambda$ et $\sigma = 1/\lambda$.
+
+\begin{lstlisting}[language=Python, caption=TCL pour la loi exponentielle]
+def simulation_tcl_exponentielle(n_echantillons, n, lmbda):
+    """
+    Simule n_echantillons valeurs de Z_n pour la loi exponentielle.
+    """
+    mu = 1 / lmbda
+    sigma = 1 / lmbda
+    
+    Z_n_values = []
+    for _ in range(n_echantillons):
+        S_n = 0
+        for _ in range(n):
+            u = random()
+            while u == 0:
+                u = random()
+            S_n += -math.log(u) / lmbda
+        
+        Z_n = math.sqrt(n) * (S_n/n - mu) / sigma
+        Z_n_values.append(Z_n)
+    
+    return Z_n_values
+
+# Simulation
+lmbda = 1
+plt.figure(figsize=(14, 10))
+n_echantillons = 10000
+
+for i, n in enumerate([1, 5, 30, 100], 1):
+    plt.subplot(2, 2, i)
+    Z_n = simulation_tcl_exponentielle(n_echantillons, n, lmbda)
+    
+    plt.hist(Z_n, bins=50, density=True, alpha=0.7, 
+             edgecolor='black', label=f'n={n}')
+    
+    x = np.linspace(-4, 4, 100)
+    densite_normale = np.exp(-x**2/2) / np.sqrt(2*np.pi)
+    plt.plot(x, densite_normale, 'r-', linewidth=2, label='N(0,1)')
+    
+    plt.xlabel('$Z_n$')
+    plt.ylabel('Densite')
+    plt.title(f'TCL - Loi exponentielle (n={n})')
+    plt.legend()
+    plt.xlim(-4, 4)
+
+plt.tight_layout()
+plt.savefig('tcl_exponentielle.png', dpi=150)
+plt.show()
+\end{lstlisting}
+
+\textbf{Commentaire :} La loi exponentielle étant asymétrique, la convergence est plus lente que pour la loi uniforme. Cependant, dès $n=30$, on observe une bonne approximation par la loi normale.
+
+%-----------------------------------------------------------------------------
+\subsection{TCL pour la densité $f(x) = 2x \mathbf{1}_{[0,1]}(x)$}
+
+Pour cette loi : 
+\begin{itemize}
+    \item $\mu = E[X] = \int_0^1 2x^2 dx = \frac{2}{3}$
+    \item $E[X^2] = \int_0^1 2x^3 dx = \frac{1}{2}$
+    \item $\sigma^2 = E[X^2] - \mu^2 = \frac{1}{2} - \frac{4}{9} = \frac{1}{18}$
+    \item $\sigma = \frac{1}{3\sqrt{2}}$
+\end{itemize}
+
+\begin{lstlisting}[language=Python, caption=TCL pour $f(x)=2x$]
+def simulation_tcl_densite_2x(n_echantillons, n):
+    """
+    Simule n_echantillons valeurs de Z_n pour f(x) = 2x.
+    """
+    mu = 2/3
+    sigma = 1 / (3 * math.sqrt(2))
+    
+    Z_n_values = []
+    for _ in range(n_echantillons):
+        S_n = sum(math.sqrt(random()) for _ in range(n))
+        Z_n = math.sqrt(n) * (S_n/n - mu) / sigma
+        Z_n_values.append(Z_n)
+    
+    return Z_n_values
+
+# Simulation
+plt.figure(figsize=(14, 10))
+n_echantillons = 10000
+
+for i, n in enumerate([1, 5, 30, 100], 1):
+    plt.subplot(2, 2, i)
+    Z_n = simulation_tcl_densite_2x(n_echantillons, n)
+    
+    plt.hist(Z_n, bins=50, density=True, alpha=0.7, 
+             edgecolor='black', label=f'n={n}')
+    
+    x = np.linspace(-4, 4, 100)
+    densite_normale = np.exp(-x**2/2) / np.sqrt(2*np.pi)
+    plt.plot(x, densite_normale, 'r-', linewidth=2, label='N(0,1)')
+    
+    plt.xlabel('$Z_n$')
+    plt.ylabel('Densite')
+    plt.title(f'TCL - Densite f(x)=2x (n={n})')
+    plt.legend()
+    plt.xlim(-4, 4)
+
+plt.tight_layout()
+plt.savefig('tcl_densite_2x.png', dpi=150)
+plt.show()
+\end{lstlisting}
+
+\textbf{Commentaire :} La convergence est assez rapide pour cette loi, car elle n'est pas très asymétrique. Dès $n=30$, l'approximation par la loi normale est excellente.
+
+%=============================================================================
+\section{Exercice 5 : Méthode de Box-Muller}
+
+La méthode de Box-Muller permet de générer des v.a. gaussiennes à partir de v.a. uniformes.
+
+\textbf{Proposition :} Si $U$ et $V$ sont deux v.a.r. indépendantes de loi $\mathcal{U}([0,1])$, alors :
+\[
+X = \sqrt{-2\ln(U)} \cos(2\pi V) \quad \text{et} \quad Y = \sqrt{-2\ln(U)} \sin(2\pi V)
+\]
+sont indépendantes et de loi $\mathcal{N}(0,1)$.
+
+\begin{lstlisting}[language=Python, caption=Méthode de Box-Muller]
+import math
+
+def box_muller():
+    """
+    Simule deux v.a. independantes de loi N(0,1) par Box-Muller.
+    
+    Retourne un tuple (X, Y) de deux gaussiennes standard independantes.
+    """
+    U = random()
+    while U == 0:  # Eviter ln(0)
+        U = random()
+    V = random()
+    
+    R = math.sqrt(-2 * math.log(U))
+    X = R * math.cos(2 * math.pi * V)
+    Y = R * math.sin(2 * math.pi * V)
+    
+    return X, Y
+
+def gaussienne_box_muller():
+    """
+    Retourne une seule v.a. N(0,1) par Box-Muller.
+    """
+    X, Y = box_muller()
+    return X
+
+# Simulation de 10000 echantillons
+n_simulations = 10000
+echantillons_X = []
+echantillons_Y = []
+
+for _ in range(n_simulations):
+    X, Y = box_muller()
+    echantillons_X.append(X)
+    echantillons_Y.append(Y)
+
+# Verification des statistiques
+print("Statistiques pour X (Box-Muller) :")
+print(f"  Moyenne : {np.mean(echantillons_X):.4f} (theorique: 0)")
+print(f"  Variance : {np.var(echantillons_X):.4f} (theorique: 1)")
+
+print("\nStatistiques pour Y (Box-Muller) :")
+print(f"  Moyenne : {np.mean(echantillons_Y):.4f} (theorique: 0)")
+print(f"  Variance : {np.var(echantillons_Y):.4f} (theorique: 1)")
+
+# Verification de l'independance (correlation)
+correlation = np.corrcoef(echantillons_X, echantillons_Y)[0,1]
+print(f"\nCorrelation entre X et Y : {correlation:.4f} (theorique: 0)")
+
+# Graphique : comparaison avec N(0,1) theorique
+plt.figure(figsize=(14, 5))
+
+# Histogramme de X
+plt.subplot(1, 2, 1)
+plt.hist(echantillons_X, bins=50, density=True, alpha=0.7, 
+         edgecolor='black', label='Box-Muller')
+x = np.linspace(-4, 4, 100)
+densite_normale = np.exp(-x**2/2) / np.sqrt(2*np.pi)
+plt.plot(x, densite_normale, 'r-', linewidth=2, label='N(0,1)')
+plt.xlabel('x')
+plt.ylabel('Densite')
+plt.title('Box-Muller : X ~ N(0,1)')
+plt.legend()
+
+# Nuage de points (X, Y) pour verifier l'independance
+plt.subplot(1, 2, 2)
+plt.scatter(echantillons_X[:1000], echantillons_Y[:1000], 
+            alpha=0.3, s=5)
+plt.xlabel('X')
+plt.ylabel('Y')
+plt.title('Nuage de points (X, Y) - Independance')
+plt.axis('equal')
+plt.grid(True)
+
+plt.tight_layout()
+plt.savefig('box_muller.png', dpi=150)
+plt.show()
+\end{lstlisting}
+
+\textbf{Analyse :}
+\begin{itemize}
+    \item L'histogramme de $X$ se superpose parfaitement à la densité gaussienne $\mathcal{N}(0,1)$.
+    \item La moyenne est proche de 0 et la variance proche de 1.
+    \item Le nuage de points $(X, Y)$ forme un disque centré à l'origine, caractéristique de deux gaussiennes indépendantes.
+    \item La corrélation empirique est proche de 0, confirmant l'indépendance.
+\end{itemize}
+
+\subsection{Comparaison avec le TCL}
+
+Comparons la méthode de Box-Muller avec la simulation par le TCL (exercice 4).
+
+\begin{lstlisting}[language=Python, caption=Comparaison Box-Muller vs TCL]
+# Generation par Box-Muller
+n_simulations = 10000
+bm_samples = [gaussienne_box_muller() for _ in range(n_simulations)]
+
+# Generation par TCL (n=100, loi uniforme)
+n = 100
+mu = 0.5
+sigma = 1 / math.sqrt(12)
+tcl_samples = []
+for _ in range(n_simulations):
+    S_n = sum(random() for _ in range(n))
+    Z_n = math.sqrt(n) * (S_n/n - mu) / sigma
+    tcl_samples.append(Z_n)
+
+# Comparaison
+plt.figure(figsize=(12, 5))
+
+plt.subplot(1, 2, 1)
+plt.hist(bm_samples, bins=50, density=True, alpha=0.7, label='Box-Muller')
+x = np.linspace(-4, 4, 100)
+densite = np.exp(-x**2/2) / np.sqrt(2*np.pi)
+plt.plot(x, densite, 'r-', linewidth=2, label='N(0,1)')
+plt.title('Methode de Box-Muller')
+plt.legend()
+
+plt.subplot(1, 2, 2)
+plt.hist(tcl_samples, bins=50, density=True, alpha=0.7, label='TCL (n=100)')
+plt.plot(x, densite, 'r-', linewidth=2, label='N(0,1)')
+plt.title('Methode du TCL (n=100)')
+plt.legend()
+
+plt.tight_layout()
+plt.savefig('comparaison_bm_tcl.png', dpi=150)
+plt.show()
+
+# Comparaison des statistiques
+print("Comparaison des methodes :")
+print(f"Box-Muller - Moyenne: {np.mean(bm_samples):.4f}, Variance: {np.var(bm_samples):.4f}")
+print(f"TCL (n=100) - Moyenne: {np.mean(tcl_samples):.4f}, Variance: {np.var(tcl_samples):.4f}")
+\end{lstlisting}
+
+\textbf{Conclusion :}
+\begin{itemize}
+    \item \textbf{Box-Muller} : Méthode exacte, produit des échantillons parfaitement distribués selon $\mathcal{N}(0,1)$. Nécessite seulement 2 appels à la fonction uniforme pour générer 2 gaussiennes.
+    \item \textbf{TCL} : Méthode approximative, la qualité dépend de $n$. Pour $n$ grand, bonne approximation mais plus coûteuse ($n$ appels à la fonction uniforme).
+    \item La méthode de Box-Muller est donc plus efficace et plus précise pour simuler des lois normales.
+\end{itemize}
+
+%=============================================================================
+\section{Conclusion}
+
+Ce TP nous a permis d'explorer différentes méthodes de simulation de variables aléatoires :
+
+\begin{enumerate}
+    \item \textbf{Simulation directe} : En utilisant uniquement la loi uniforme $\mathcal{U}([0,1])$, nous avons simulé les lois de Bernoulli, binomiale, géométrique et uniforme (discrète et continue).
+    
+    \item \textbf{Méthode d'inversion} : Cette technique puissante permet de simuler n'importe quelle loi dont on connaît la fonction de répartition inverse. Nous l'avons appliquée aux lois de Bernoulli, géométrique, Poisson et exponentielle.
+    
+    \item \textbf{Loi des Grands Nombres} : Nous avons illustré graphiquement la convergence de $S_n/n$ vers $\mu$ pour différentes lois, confirmant ce théorème fondamental.
+    
+    \item \textbf{Théorème Central Limite} : Les histogrammes montrent clairement la convergence en loi vers $\mathcal{N}(0,1)$, même pour des lois asymétriques comme l'exponentielle.
+    
+    \item \textbf{Méthode de Box-Muller} : Cette méthode élégante génère des gaussiennes exactes et s'avère plus efficace que l'approximation par le TCL.
+\end{enumerate}
+
+Les graphiques sont essentiels pour valider nos simulations et visualiser les convergences théoriques.
+
+%=============================================================================
+\newpage
+\appendix
+\section{Code complet}
+
+Voici le code Python complet regroupant toutes les fonctions développées dans ce TP.
+
+\begin{lstlisting}[language=Python, caption=Code complet du TP]
+"""
+TP - Simulation de variables aleatoires reelles
+ING1-GI - Modeles Probabilistes 2025-2026
+"""
+
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+from random import random
+from collections import Counter
+
+# ============== EXERCICE 1 ==============
+
+def bernoulli(p):
+    """Loi de Bernoulli de parametre p."""
+    return 1 if random() < p else 0
+
+def binomiale(n, p):
+    """Loi binomiale B(n, p)."""
+    return sum(1 for _ in range(n) if random() < p)
+
+def geometrique(p):
+    """Loi geometrique de parametre p."""
+    k = 1
+    while random() >= p:
+        k += 1
+    return k
+
+def uniforme_discrete(k):
+    """Loi uniforme sur {1, ..., k}."""
+    return int(k * random()) + 1
+
+def uniforme_continue(a=-1, b=1):
+    """Loi uniforme sur [a, b]."""
+    return a + (b - a) * random()
+
+# ============== EXERCICE 2 ==============
+
+def bernoulli_inversion(p):
+    """Bernoulli par inversion."""
+    return 1 if random() > 1 - p else 0
+
+def geometrique_inversion(p):
+    """Geometrique par inversion."""
+    u = random()
+    while u == 0:
+        u = random()
+    return math.ceil(math.log(u) / math.log(1 - p))
+
+def poisson_inversion(lmbda):
+    """Poisson par inversion."""
+    L = math.exp(-lmbda)
+    k, p = 0, 1.0
+    while p > L:
+        k += 1
+        p *= random()
+    return k - 1
+
+def exponentielle_inversion(lmbda):
+    """Exponentielle par inversion."""
+    u = random()
+    while u == 0:
+        u = random()
+    return -math.log(u) / lmbda
+
+# ============== EXERCICE 3 ==============
+
+def simulation_lgn(generateur, N, mu):
+    """LGN pour une loi quelconque."""
+    S, moyennes = 0, []
+    for n in range(1, N + 1):
+        S += generateur()
+        moyennes.append(S / n)
+    return moyennes
+
+# ============== EXERCICE 4 ==============
+
+def simulation_tcl(generateur, n_ech, n, mu, sigma):
+    """TCL pour une loi quelconque."""
+    Z_n = []
+    for _ in range(n_ech):
+        S_n = sum(generateur() for _ in range(n))
+        Z_n.append(math.sqrt(n) * (S_n/n - mu) / sigma)
+    return Z_n
+
+# ============== EXERCICE 5 ==============
+
+def box_muller():
+    """Deux N(0,1) independantes par Box-Muller."""
+    U = random()
+    while U == 0:
+        U = random()
+    V = random()
+    R = math.sqrt(-2 * math.log(U))
+    return R * math.cos(2 * math.pi * V), R * math.sin(2 * math.pi * V)
+
+if __name__ == "__main__":
+    print("TP Simulation de variables aleatoires")
+    # Executer les tests...
+\end{lstlisting}
+
+\end{document}

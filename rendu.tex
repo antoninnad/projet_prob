@@ -86,8 +86,8 @@
     
     {\large
     Antonin NADAUD --- Groupe 2 ING1-GI\\[0.3cm]
-    Fabelk --- Groupe 2 ING1-GI\\[0.3cm]
-    Zyidcheff --- Groupe 2 ING1-GI
+    Farès BELKADI --- Groupe 2 ING1-GI\\[0.3cm]
+    Ziyad CHENNOUF --- Groupe 2 ING1-GI
     }
     
     \vfill
@@ -104,9 +104,9 @@
 %=============================================================================
 \section{Introduction}
 
-Ce compte-rendu présente notre travail sur le TP de simulation de variables aléatoires réelles. L'objectif est de simuler différentes lois de probabilité en utilisant uniquement la loi uniforme sur $[0,1]$ comme base, puis d'illustrer les théorèmes fondamentaux de probabilité (Loi des Grands Nombres et Théorème Central Limite).
+Dans ce TP, on s'intéresse à la simulation de variables aléatoires. Le but est assez simple au départ : on part de la loi uniforme sur $[0,1]$ (qu'on peut générer facilement avec \texttt{random()}) et on essaie de reconstruire d'autres lois à partir de celle-ci. Ensuite, on illustre la LGN et le TCL qu'on a vus en cours.
 
-Nous utilisons Python avec les bibliothèques \texttt{numpy} et \texttt{matplotlib}.
+On a codé tout ça en Python, avec \texttt{numpy} pour les calculs et \texttt{matplotlib} pour les graphiques.
 
 \begin{lstlisting}[language=Python, caption=Imports nécessaires]
 import numpy as np
@@ -117,7 +117,7 @@ from random import random
 %=============================================================================
 \section{Exercice 1 : Simulation de variables aléatoires}
 
-Dans cet exercice, nous simulons différentes lois de probabilité en utilisant \textbf{uniquement} la loi uniforme continue sur $[0,1]$ (fonction \texttt{random()}).
+L'idée ici c'est de coder nous-mêmes les différentes lois, sans utiliser les fonctions toutes faites de numpy. On n'a le droit qu'à \texttt{random()} qui donne un nombre aléatoire entre 0 et 1.
 
 %-----------------------------------------------------------------------------
 \subsection{Loi de Bernoulli de paramètre $p$}
@@ -127,7 +127,7 @@ Une variable aléatoire $X$ suit une loi de Bernoulli de paramètre $p$ si :
 P(X=1) = p \quad \text{et} \quad P(X=0) = 1-p
 \]
 
-\textbf{Principe :} On génère $U \sim \mathcal{U}([0,1])$. Si $U < p$, alors $X=1$, sinon $X=0$.
+L'idée est simple : on tire un nombre $U$ entre 0 et 1, et si ce nombre tombe en dessous de $p$, on renvoie 1 (succès), sinon 0.
 
 \begin{lstlisting}[language=Python, caption=Simulation de la loi de Bernoulli]
 def bernoulli(p):
@@ -148,7 +148,7 @@ def bernoulli(p):
         return 0
 \end{lstlisting}
 
-\textbf{Résultat :} La fréquence empirique est proche de $p=0.3$, ce qui valide notre simulation.
+On a testé avec $p=0.3$ sur 10000 tirages et on obtient bien une fréquence proche de 0.3, donc ça marche !
 
 \begin{figure}[H]
     \centering
@@ -161,7 +161,7 @@ def bernoulli(p):
 
 Une variable aléatoire $X$ suit une loi binomiale $\mathcal{B}(n,p)$ si elle compte le nombre de succès sur $n$ épreuves de Bernoulli indépendantes de paramètre $p$.
 
-\textbf{Principe :} On somme $n$ variables de Bernoulli indépendantes.
+En gros, on fait $n$ fois un Bernoulli et on compte combien de fois on a eu 1.
 
 \begin{lstlisting}[language=Python, caption=Simulation de la loi binomiale]
 def binomiale(n, p):
@@ -182,7 +182,7 @@ def binomiale(n, p):
     return compteur
 \end{lstlisting}
 
-\textbf{Analyse :} L'histogramme montre une distribution symétrique centrée sur $np = 5$, ce qui est cohérent avec la loi binomiale $\mathcal{B}(10, 0.5)$.
+Quand on regarde l'histogramme, on voit bien la forme en cloche centrée sur 5 (ce qui est logique vu que $np = 10 \times 0.5 = 5$).
 
 \begin{figure}[H]
     \centering
@@ -204,7 +204,7 @@ Une variable aléatoire $X$ suit une loi géométrique de paramètre $p$ si elle
 P(X=k) = (1-p)^{k-1} p, \quad k \geq 1
 \]
 
-\textbf{Principe :} On compte le nombre d'épreuves de Bernoulli jusqu'au premier succès.
+Ici on fait une boucle : on tire des Bernoulli jusqu'à ce qu'on ait un succès, et on compte combien de tirages ça a pris.
 
 \begin{lstlisting}[language=Python, caption=Simulation de la loi géométrique]
 def geometrique(p):
@@ -225,7 +225,7 @@ def geometrique(p):
             return compteur
 \end{lstlisting}
 
-\textbf{Analyse :} La moyenne empirique est proche de $1/p = 5$, ce qui confirme la validité de notre simulation.
+Avec $p=0.2$, on s'attend à une moyenne de $1/p = 5$ tirages avant le premier succès. C'est bien ce qu'on observe sur nos simulations.
 
 \begin{figure}[H]
     \centering
@@ -247,7 +247,7 @@ Une variable aléatoire $X$ suit une loi uniforme discrète sur $\{1, \ldots, k\
 P(X=i) = \frac{1}{k}, \quad \forall i \in \{1, \ldots, k\}
 \]
 
-\textbf{Principe :} Si $U \sim \mathcal{U}([0,1])$, alors $\lfloor k \cdot U \rfloor + 1$ suit une loi uniforme sur $\{1, \ldots, k\}$.
+L'astuce c'est de multiplier $U$ par $k$ et de prendre la partie entière +1. Comme ça on tombe uniformément sur 1, 2, ..., $k$.
 
 \begin{lstlisting}[language=Python, caption=Simulation de la loi uniforme discrète]
 def uniforme_discrete(k):
@@ -264,7 +264,7 @@ def uniforme_discrete(k):
     return int(k * u) + 1
 \end{lstlisting}
 
-\textbf{Analyse :} Les fréquences empiriques sont toutes proches de $1/6 \approx 0.1667$, ce qui montre que notre simulation est correcte.
+On a testé avec un dé ($k=6$) et les fréquences sont toutes autour de 16.67\%, donc c'est bon.
 
 \begin{figure}[H]
     \centering
@@ -274,8 +274,8 @@ def uniforme_discrete(k):
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/variance_esperance_uniforme_continue.png}
-    \caption{Vérification de la moyenne et variance}
+    \includegraphics[width=0.6\textwidth]{images/variance_esperance_uniforme_continue.png}
+    \caption{Résultats numériques de la simulation}
 \end{figure}
 
 %-----------------------------------------------------------------------------
@@ -286,7 +286,7 @@ Une variable aléatoire $X$ suit une loi uniforme sur $[-1, 1]$ avec pour densit
 f(x) = \frac{1}{2} \mathbf{1}_{[-1,1]}(x)
 \]
 
-\textbf{Principe :} Si $U \sim \mathcal{U}([0,1])$, alors $X = 2U - 1 \sim \mathcal{U}([-1,1])$.
+Pour passer de $[0,1]$ à $[-1,1]$, on fait juste une transformation affine : $X = 2U - 1$.
 
 \begin{lstlisting}[language=Python, caption=Simulation de la loi uniforme continue sur $[-1,1]$]
 def uniforme_continue(a=-1, b=1):
@@ -303,26 +303,24 @@ def uniforme_continue(a=-1, b=1):
     return a + (b - a) * u
 \end{lstlisting}
 
-\textbf{Analyse :} L'histogramme est plat sur $[-1, 1]$ et se superpose bien à la densité théorique $f(x) = 1/2$. La moyenne empirique est proche de 0 et la variance proche de $1/3$.
+Sur le graphique, on voit bien que l'histogramme est plat (comme attendu pour une loi uniforme) et la courbe rouge de la densité théorique se superpose bien. La moyenne tourne autour de 0 et la variance autour de $1/3$.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{images/historigramme_uniforme_continue.png}
-    \caption{Histogramme de la loi uniforme continue sur $[-1, 1]$}
+    \caption{Histogramme et densité théorique de la loi uniforme sur $[-1, 1]$}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/frequence_theorique_uniforme_continue.png}
-    \caption{Comparaison avec la densité théorique}
+    \includegraphics[width=0.6\textwidth]{images/frequence_theorique_uniforme_continue.png}
+    \caption{Résultats numériques de la simulation}
 \end{figure}
-
-
 
 %=============================================================================
 \section{Exercice 2 : Simulation par inversion de la fonction de répartition}
 
-Le théorème d'inversion stipule que si $F$ est une fonction de répartition et $U \sim \mathcal{U}([0,1])$, alors $X = F^{-1}(U)$ a pour fonction de répartition $F$.
+La méthode d'inversion repose sur le fait que si $U \sim \mathcal{U}([0,1])$, alors $X = F^{-1}(U)$ a pour fonction de répartition $F$.
 
 %-----------------------------------------------------------------------------
 \subsection{Loi de Bernoulli par inversion}
@@ -401,7 +399,7 @@ print(f"Moyenne theorique (1/p) : {1/p:.4f}")
     \caption{Résultat de la simulation pour la loi geometrique.}
 \end{figure}
 
-\textbf{Analyse :} La moyenne empirique est très proche de $1/p$, validant la méthode d'inversion.
+On retrouve bien une moyenne proche de $1/p$, donc l'inversion fonctionne correctement.
 
 %-----------------------------------------------------------------------------
 \subsection{Loi de Poisson par inversion}
@@ -459,7 +457,13 @@ plt.savefig('poisson.png', dpi=150)
 plt.show()
 \end{lstlisting}
 
-\textbf{Analyse :} La moyenne et la variance empiriques sont toutes deux proches de $\lambda = 5$, ce qui est caractéristique de la loi de Poisson.
+Pour la loi de Poisson, on sait que moyenne = variance = $\lambda$. Et effectivement, on obtient des valeurs proches de 5 pour les deux, ce qui confirme que notre simulation est bonne.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/poisson.png}
+    \caption{Histogramme de la loi de Poisson avec $\lambda = 5$}
+\end{figure}
 
 %-----------------------------------------------------------------------------
 \subsection{Loi exponentielle par inversion}
@@ -510,15 +514,18 @@ plt.savefig('exponentielle.png', dpi=150)
 plt.show()
 \end{lstlisting}
 
-\textbf{Analyse :} L'histogramme suit parfaitement la densité théorique $f(x) = \lambda e^{-\lambda x}$. La moyenne empirique est proche de $1/\lambda = 0.5$.
+L'histogramme colle bien à la courbe théorique en rouge. La moyenne qu'on obtient est autour de 0.5, ce qui correspond bien à $1/\lambda$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/exponentielle.png}
+    \caption{Histogramme de la loi exponentielle avec $\lambda = 2$}
+\end{figure}
 
 %=============================================================================
 \section{Exercice 3 : Loi des Grands Nombres (LGN)}
 
-La Loi des Grands Nombres stipule que si $(X_n)_{n\geq 1}$ est une suite de v.a.r. i.i.d. d'espérance $\mu$, alors :
-\[
-\frac{S_n}{n} = \frac{X_1 + \cdots + X_n}{n} \xrightarrow[n \to +\infty]{p.s.} \mu
-\]
+La LGN assure que $\frac{S_n}{n} \xrightarrow[n \to +\infty]{p.s.} \mu$ pour une suite de v.a.r. i.i.d. d'espérance $\mu$.
 
 %-----------------------------------------------------------------------------
 \subsection{LGN pour la loi uniforme sur $[0,1]$}
@@ -563,7 +570,13 @@ print(f"Moyenne finale (n={N}) : {moyennes[-1]:.6f}")
 print(f"Esperance theorique : {mu}")
 \end{lstlisting}
 
-\textbf{Commentaire :} On observe que la courbe $S_n/n$ converge vers $\mu = 0.5$ lorsque $n$ augmente. Les oscillations diminuent au fur et à mesure, illustrant la convergence presque sûre.
+Sur le graphique, on voit bien que la courbe bleue part un peu n'importe où au début (quand $n$ est petit) puis se stabilise autour de 0.5. C'est exactement ce que dit la LGN !
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/lgn_uniforme.png}
+    \caption{LGN pour la loi uniforme sur $[0,1]$ : convergence de $S_n/n$ vers $\mu = 0.5$}
+\end{figure}
 
 %-----------------------------------------------------------------------------
 \subsection{LGN pour la loi exponentielle}
@@ -611,7 +624,13 @@ print(f"Moyenne finale (n={N}) : {moyennes[-1]:.6f}")
 print(f"Esperance theorique (1/lambda) : {mu}")
 \end{lstlisting}
 
-\textbf{Commentaire :} La convergence vers $\mu = 1/\lambda = 0.5$ est clairement visible. La loi exponentielle étant asymétrique, les premières valeurs peuvent être plus éloignées, mais la convergence est bien assurée.
+Même constat qu'avant : la courbe finit par se stabiliser autour de $\mu = 0.5$. Au début c'est un peu chaotique mais ça se calme vite.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/lgn_exponentielle.png}
+    \caption{LGN pour la loi exponentielle : convergence de $S_n/n$ vers $\mu = 1/\lambda$}
+\end{figure}
 
 %-----------------------------------------------------------------------------
 \subsection{LGN pour la densité $f(x) = 2x \mathbf{1}_{[0,1]}(x)$}
@@ -662,15 +681,18 @@ print(f"Moyenne finale (n={N}) : {moyennes[-1]:.6f}")
 print(f"Esperance theorique (2/3) : {mu:.6f}")
 \end{lstlisting}
 
-\textbf{Commentaire :} La convergence vers $\mu = 2/3$ est bien illustrée. Cette loi donne plus de poids aux valeurs proches de 1, d'où une espérance supérieure à 0.5.
+Encore une fois, on converge bien vers $\mu = 2/3$. Logique vu que cette densité "pousse" les valeurs vers 1 (d'où une espérance plus grande que 0.5).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/lgn_densite_2x.png}
+    \caption{LGN pour la densité $f(x) = 2x$ : convergence de $S_n/n$ vers $\mu = 2/3$}
+\end{figure}
 
 %=============================================================================
 \section{Exercice 4 : Théorème Central Limite (TCL)}
 
-Le TCL stipule que si $(X_n)_{n\geq 1}$ est une suite de v.a.r. i.i.d. d'espérance $\mu$ et d'écart-type $\sigma$, alors :
-\[
-Z_n = \sqrt{n} \cdot \frac{S_n/n - \mu}{\sigma} \xrightarrow[n \to +\infty]{\mathcal{L}} \mathcal{N}(0,1)
-\]
+Le TCL nous dit que la variable centrée réduite $Z_n = \sqrt{n} \cdot \frac{S_n/n - \mu}{\sigma}$ converge en loi vers $\mathcal{N}(0,1)$.
 
 %-----------------------------------------------------------------------------
 \subsection{TCL pour la loi uniforme sur $[0,1]$}
@@ -723,13 +745,18 @@ plt.savefig('tcl_uniforme.png', dpi=150)
 plt.show()
 \end{lstlisting}
 
-\textbf{Commentaire :} 
+C'est assez impressionnant à voir :
 \begin{itemize}
-    \item Pour $n=1$, la distribution est uniforme (rectangulaire).
-    \item Pour $n=5$, on voit déjà une forme de cloche.
-    \item Pour $n=30$ et $n=100$, l'histogramme se superpose parfaitement à la densité gaussienne $\mathcal{N}(0,1)$.
+    \item Pour $n=1$, on a juste une loi uniforme étalée (normal, on n'a fait qu'un seul tirage)
+    \item Dès $n=5$, ça commence à ressembler à une cloche
+    \item Pour $n=30$ et $n=100$, c'est quasi parfait, l'histogramme épouse la courbe rouge
 \end{itemize}
-Cela illustre la convergence en loi vers la loi normale.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/tcl_uniforme.png}
+    \caption{TCL pour la loi uniforme : convergence vers $\mathcal{N}(0,1)$ pour différentes valeurs de $n$}
+\end{figure}
 
 %-----------------------------------------------------------------------------
 \subsection{TCL pour la loi exponentielle}
@@ -785,7 +812,13 @@ plt.savefig('tcl_exponentielle.png', dpi=150)
 plt.show()
 \end{lstlisting}
 
-\textbf{Commentaire :} La loi exponentielle étant asymétrique, la convergence est plus lente que pour la loi uniforme. Cependant, dès $n=30$, on observe une bonne approximation par la loi normale.
+La loi exponentielle est asymétrique (elle part de 0 et décroît), donc la convergence est un peu plus lente. Mais dès $n=30$, on a déjà quelque chose de très correct.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/tcl_exponentielle.png}
+    \caption{TCL pour la loi exponentielle : convergence vers $\mathcal{N}(0,1)$}
+\end{figure}
 
 %-----------------------------------------------------------------------------
 \subsection{TCL pour la densité $f(x) = 2x \mathbf{1}_{[0,1]}(x)$}
@@ -840,14 +873,18 @@ plt.savefig('tcl_densite_2x.png', dpi=150)
 plt.show()
 \end{lstlisting}
 
-\textbf{Commentaire :} La convergence est assez rapide pour cette loi, car elle n'est pas très asymétrique. Dès $n=30$, l'approximation par la loi normale est excellente.
+Cette loi n'est pas trop "tordue", du coup la convergence vers la gaussienne se fait assez rapidement. À $n=30$ c'est déjà très bien.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/tcl_densite_2x.png}
+    \caption{TCL pour la densité $f(x) = 2x$ : convergence vers $\mathcal{N}(0,1)$}
+\end{figure}
 
 %=============================================================================
 \section{Exercice 5 : Méthode de Box-Muller}
 
-La méthode de Box-Muller permet de générer des v.a. gaussiennes à partir de v.a. uniformes.
-
-\textbf{Proposition :} Si $U$ et $V$ sont deux v.a.r. indépendantes de loi $\mathcal{U}([0,1])$, alors :
+La méthode de Box-Muller utilise une transformation polaire. Si $U$ et $V$ sont uniformes sur $[0,1]$, alors :
 \[
 X = \sqrt{-2\ln(U)} \cos(2\pi V) \quad \text{et} \quad Y = \sqrt{-2\ln(U)} \sin(2\pi V)
 \]
@@ -933,17 +970,23 @@ plt.savefig('box_muller.png', dpi=150)
 plt.show()
 \end{lstlisting}
 
-\textbf{Analyse :}
+On vérifie que ça marche bien :
 \begin{itemize}
-    \item L'histogramme de $X$ se superpose parfaitement à la densité gaussienne $\mathcal{N}(0,1)$.
-    \item La moyenne est proche de 0 et la variance proche de 1.
-    \item Le nuage de points $(X, Y)$ forme un disque centré à l'origine, caractéristique de deux gaussiennes indépendantes.
-    \item La corrélation empirique est proche de 0, confirmant l'indépendance.
+    \item L'histogramme colle parfaitement à la courbe rouge (la vraie gaussienne)
+    \item Moyenne $\approx 0$, variance $\approx 1$, nickel
+    \item Le nuage de points ressemble à un disque, ce qui montre bien que $X$ et $Y$ sont indépendants (pas de structure particulière)
+    \item La corrélation est quasi nulle
 \end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/box_muller.png}
+    \caption{Méthode de Box-Muller : histogramme de $X$ et nuage de points $(X, Y)$}
+\end{figure}
 
 \subsection{Comparaison avec le TCL}
 
-Comparons la méthode de Box-Muller avec la simulation par le TCL (exercice 4).
+Maintenant, comparons Box-Muller avec la méthode du TCL qu'on a vue avant. Laquelle est la meilleure ?
 
 \begin{lstlisting}[language=Python, caption=Comparaison Box-Muller vs TCL]
 # Generation par Box-Muller
@@ -987,31 +1030,46 @@ print(f"Box-Muller - Moyenne: {np.mean(bm_samples):.4f}, Variance: {np.var(bm_sa
 print(f"TCL (n=100) - Moyenne: {np.mean(tcl_samples):.4f}, Variance: {np.var(tcl_samples):.4f}")
 \end{lstlisting}
 
-\textbf{Conclusion :}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{images/comparaison_bm_tcl.png}
+    \caption{Comparaison des méthodes Box-Muller et TCL pour simuler $\mathcal{N}(0,1)$}
+\end{figure}
+
+Au final :
 \begin{itemize}
-    \item \textbf{Box-Muller} : Méthode exacte, produit des échantillons parfaitement distribués selon $\mathcal{N}(0,1)$. Nécessite seulement 2 appels à la fonction uniforme pour générer 2 gaussiennes.
-    \item \textbf{TCL} : Méthode approximative, la qualité dépend de $n$. Pour $n$ grand, bonne approximation mais plus coûteuse ($n$ appels à la fonction uniforme).
-    \item La méthode de Box-Muller est donc plus efficace et plus précise pour simuler des lois normales.
+    \item \textbf{Box-Muller} est la meilleure : c'est exact (pas d'approximation), et ça coûte seulement 2 tirages uniformes pour avoir 2 gaussiennes. Imbattable !
+    \item \textbf{TCL} c'est bien pour comprendre le concept, mais c'est une approximation et il faut beaucoup de tirages ($n=100$ quand même) pour avoir quelque chose de correct.
 \end{itemize}
+Bref, si on veut générer des gaussiennes en pratique, Box-Muller est clairement le bon choix.
 
 %=============================================================================
 \section{Conclusion}
 
-Ce TP nous a permis d'explorer différentes méthodes de simulation de variables aléatoires :
+Ce TP nous a permis de mettre en pratique les notions vues en cours sur la simulation de variables aléatoires. On a pu constater que la loi uniforme sur $[0,1]$ est vraiment la "brique de base" à partir de laquelle on peut construire n'importe quelle autre loi.
 
-\begin{enumerate}
-    \item \textbf{Simulation directe} : En utilisant uniquement la loi uniforme $\mathcal{U}([0,1])$, nous avons simulé les lois de Bernoulli, binomiale, géométrique et uniforme (discrète et continue).
-    
-    \item \textbf{Méthode d'inversion} : Cette technique puissante permet de simuler n'importe quelle loi dont on connaît la fonction de répartition inverse. Nous l'avons appliquée aux lois de Bernoulli, géométrique, Poisson et exponentielle.
-    
-    \item \textbf{Loi des Grands Nombres} : Nous avons illustré graphiquement la convergence de $S_n/n$ vers $\mu$ pour différentes lois, confirmant ce théorème fondamental.
-    
-    \item \textbf{Théorème Central Limite} : Les histogrammes montrent clairement la convergence en loi vers $\mathcal{N}(0,1)$, même pour des lois asymétriques comme l'exponentielle.
-    
-    \item \textbf{Méthode de Box-Muller} : Cette méthode élégante génère des gaussiennes exactes et s'avère plus efficace que l'approximation par le TCL.
-\end{enumerate}
+\subsection*{Ce qu'on retient}
 
-Les graphiques sont essentiels pour valider nos simulations et visualiser les convergences théoriques.
+\begin{itemize}
+    \item Les lois discrètes (Bernoulli, binomiale, géométrique) se simulent facilement avec des comparaisons ou des boucles
+    \item La méthode d'inversion est très efficace quand on dispose de $F^{-1}$ sous forme explicite
+    \item Les illustrations graphiques de la LGN et du TCL permettent de bien visualiser ces résultats théoriques
+    \item Box-Muller reste la référence pour générer des gaussiennes (exact et rapide)
+\end{itemize}
+
+On a aussi appris l'importance de toujours valider nos simulations : comparer les moyennes et variances empiriques aux valeurs théoriques, et vérifier visuellement que les histogrammes correspondent aux densités attendues.
+
+\subsection*{Répartition du travail}
+
+Nous nous sommes répartis le travail de la manière suivante :
+
+\begin{itemize}
+    \item \textbf{Antonin NADAUD} : Exercice 1 complet (5 lois : Bernoulli, binomiale, géométrique, uniforme discrète et continue), mise en forme du rapport LaTeX
+    \item \textbf{Farès BELKADI} : Exercice 2 (inversion pour les 4 lois) + Exercice 3 (LGN uniforme et exponentielle), génération des graphiques
+    \item \textbf{Ziyad CHENNOUF} : Exercice 3 (LGN densité $2x$) + Exercice 4 (TCL pour les 3 lois) + Exercice 5 (Box-Muller et comparaison), rédaction de la conclusion
+\end{itemize}
+
+On a travaillé ensemble sur le débugage et les tests des différentes fonctions. Les réunions de groupe nous ont permis de vérifier la cohérence de l'ensemble et de corriger quelques erreurs dans les formules mathématiques.
 
 %=============================================================================
 \newpage

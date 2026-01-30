@@ -10,16 +10,16 @@
 \contentsline {subsection}{\numberline {3.1}Loi de Bernoulli par inversion}{7}{subsection.3.1}%
 \contentsline {subsection}{\numberline {3.2}Loi géométrique par inversion}{8}{subsection.3.2}%
 \contentsline {subsection}{\numberline {3.3}Loi de Poisson par inversion}{8}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}Loi exponentielle par inversion}{9}{subsection.3.4}%
-\contentsline {section}{\numberline {4}Exercice 3 : Loi des Grands Nombres (LGN)}{10}{section.4}%
-\contentsline {subsection}{\numberline {4.1}LGN pour la loi uniforme sur $[0,1]$}{10}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}LGN pour la loi exponentielle}{11}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}LGN pour la densité $f(x) = 2x \mathbf {1}_{[0,1]}(x)$}{12}{subsection.4.3}%
-\contentsline {section}{\numberline {5}Exercice 4 : Théorème Central Limite (TCL)}{13}{section.5}%
-\contentsline {subsection}{\numberline {5.1}TCL pour la loi uniforme sur $[0,1]$}{13}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}TCL pour la loi exponentielle}{14}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}TCL pour la densité $f(x) = 2x \mathbf {1}_{[0,1]}(x)$}{15}{subsection.5.3}%
-\contentsline {section}{\numberline {6}Exercice 5 : Méthode de Box-Muller}{16}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Comparaison avec le TCL}{18}{subsection.6.1}%
-\contentsline {section}{\numberline {7}Conclusion}{19}{section.7}%
-\contentsline {section}{\numberline {A}Code complet}{20}{appendix.A}%
+\contentsline {subsection}{\numberline {3.4}Loi exponentielle par inversion}{10}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Exercice 3 : Loi des Grands Nombres (LGN)}{11}{section.4}%
+\contentsline {subsection}{\numberline {4.1}LGN pour la loi uniforme sur $[0,1]$}{11}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}LGN pour la loi exponentielle}{13}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}LGN pour la densité $f(x) = 2x \mathbf {1}_{[0,1]}(x)$}{14}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Exercice 4 : Théorème Central Limite (TCL)}{15}{section.5}%
+\contentsline {subsection}{\numberline {5.1}TCL pour la loi uniforme sur $[0,1]$}{15}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}TCL pour la loi exponentielle}{17}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}TCL pour la densité $f(x) = 2x \mathbf {1}_{[0,1]}(x)$}{19}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Exercice 5 : Méthode de Box-Muller}{20}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Comparaison avec le TCL}{22}{subsection.6.1}%
+\contentsline {section}{\numberline {7}Conclusion}{23}{section.7}%
+\contentsline {section}{\numberline {A}Code complet}{25}{appendix.A}%
